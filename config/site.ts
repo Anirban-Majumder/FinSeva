@@ -2,7 +2,7 @@ export type SiteConfig = typeof siteConfig;
 
 export const siteConfig = {
   name: "FinSeva",
-  description: "Make beautiful websites regardless of your design experience.",
+  description: "See what income tax takes from your salary, find the regime that costs less, and file.",
   navItems: [
     {
       label: "Home",

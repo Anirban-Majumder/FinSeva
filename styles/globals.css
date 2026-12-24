@@ -18,3 +18,78 @@
         --radius: 0.5rem;
     }
 }
+
+/* Landing page sections that sit on paper instead of brand green. */
+.landing-paper {
+    background: #ffffff;
+    color: #07230a;
+    --step: #dff3d6;
+    --step-hover: #c3e8b4;
+    --tax: #07230a;
+}
+
+[data-theme="dark"] .landing-paper {
+    background: #07230a;
+    color: #ffffff;
+    --step: #14401a;
+    --step-hover: #1f5a24;
+    --tax: #37b50c;
+}
+
+/* Landing page salary slider: the thumb is the rupee coin from the logo. */
+.coin-slider {
+    appearance: none;
+    width: 100%;
+    height: 64px;
+    background: transparent;
+    cursor: grab;
+}
+
+.coin-slider:active {
+    cursor: grabbing;
+}
+
+.coin-slider:focus {
+    outline: none;
+}
+
+.coin-slider::-webkit-slider-runnable-track {
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(#07230a 0 0) 0 / var(--filled) 100% no-repeat #07230a40;
+}
+
+.coin-slider::-moz-range-track {
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(#07230a 0 0) 0 / var(--filled) 100% no-repeat #07230a40;
+}
+
+.coin-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 60px;
+    height: 60px;
+    margin-top: -23px;
+    border-radius: 50%;
+    background: url("/coin.svg") center / contain;
+    filter: drop-shadow(0 4px 5px #0b440080);
+}
+
+.coin-slider::-moz-range-thumb {
+    width: 60px;
+    height: 60px;
+    border: 0;
+    border-radius: 50%;
+    background: url("/coin.svg") center / contain;
+    filter: drop-shadow(0 4px 5px #0b440080);
+}
+
+.coin-slider:focus-visible::-webkit-slider-thumb {
+    outline: 4px solid #07230a;
+    outline-offset: 3px;
+}
+
+.coin-slider:focus-visible::-moz-range-thumb {
+    outline: 4px solid #07230a;
+    outline-offset: 3px;
+}
