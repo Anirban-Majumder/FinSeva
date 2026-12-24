@@ -48,7 +48,7 @@ Tax figures use FY 2025-26 (AY 2026-27) rates for salaried residents under 60 ea
 
 ## Run it locally
 
-You need Node.js and [pnpm](https://pnpm.io).
+You need Node.js 22 and [pnpm](https://pnpm.io). On Node 24 the chat assistant crashes.
 
 ```bash
 git clone https://github.com/Anirban-Majumder/FinSeva.git
