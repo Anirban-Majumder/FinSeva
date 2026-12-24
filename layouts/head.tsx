@@ -10,6 +10,8 @@ export const Head = () => {
       <meta key="title" content={siteConfig.name} property="og:title" />
       <meta content={siteConfig.description} property="og:description" />
       <meta content={siteConfig.description} name="description" />
+      <meta content="https://fin-seva.vercel.app/og.jpg" property="og:image" />
+      <meta content="summary_large_image" name="twitter:card" />
       <meta
         key="viewport"
         content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"

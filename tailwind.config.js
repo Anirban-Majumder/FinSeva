@@ -16,6 +16,9 @@ export default module = {
   			],
   			mono: [
   				'var(--font-mono)'
+  			],
+  			baloo: [
+  				'var(--font-baloo)'
   			]
   		},
   		borderRadius: {
@@ -23,7 +26,10 @@ export default module = {
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
-  		colors: {  customGray: '#43464B',}
+  		colors: {
+  			customGray: '#43464B',
+  			seva: { DEFAULT: '#37B50C', ink: '#07230A', marigold: '#FFB81C' },
+  		}
   	}
   },
   darkMode: ["class", 'class'],

@@ -18,10 +18,10 @@ export default function DocsPage() {
     document.documentElement.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = "auto";
-      document.body.style.height = "auto";
-      document.documentElement.style.height = "auto";
-      document.documentElement.style.overflow = "auto";
+      document.body.style.overflow = "";
+      document.body.style.height = "";
+      document.documentElement.style.height = "";
+      document.documentElement.style.overflow = "";
     };
   }, []);
 
