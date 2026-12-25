@@ -3,11 +3,13 @@ import NextHead from "next/head";
 
 import { siteConfig } from "@/config/site";
 
-export const Head = () => {
+export const Head = ({ title }: { title?: string }) => {
+  const fullTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name;
+
   return (
     <NextHead>
-      <title>{siteConfig.name}</title>
-      <meta key="title" content={siteConfig.name} property="og:title" />
+      <title>{fullTitle}</title>
+      <meta key="title" content={fullTitle} property="og:title" />
       <meta content={siteConfig.description} property="og:description" />
       <meta content={siteConfig.description} name="description" />
       <meta content="https://fin-seva.vercel.app/og.jpg" property="og:image" />

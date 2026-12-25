@@ -19,13 +19,29 @@
     }
 }
 
-/* Landing page sections that sit on paper instead of brand green. */
+/* The closed chat takes focus as it loads, and with it whatever you are typing. */
+.copilotKitWindow:not(.open) {
+    visibility: hidden;
+}
+
+/* Form fields sit on brand green by default. */
+:root {
+    --field: #ffffff;
+    --field-text: #07230a;
+    --error: #6b0f0a;
+}
+
+/* Sections that sit on paper instead of brand green. */
 .landing-paper {
     background: #ffffff;
     color: #07230a;
     --step: #dff3d6;
     --step-hover: #c3e8b4;
     --tax: #07230a;
+    --field: #e9f7e3;
+    --error: #b3261e;
+    --button: #07230a;
+    --button-text: #ffffff;
 }
 
 [data-theme="dark"] .landing-paper {
@@ -34,6 +50,11 @@
     --step: #14401a;
     --step-hover: #1f5a24;
     --tax: #37b50c;
+    --field: #14401a;
+    --field-text: #ffffff;
+    --error: #ffb4ab;
+    --button: #ffffff;
+    --button-text: #07230a;
 }
 
 /* Landing page salary slider: the thumb is the rupee coin from the logo. */

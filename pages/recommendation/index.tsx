@@ -1,76 +1,287 @@
-"use client"
+import clsx from "clsx";
+import Link from "next/link";
+import { useContext, useState, type ReactNode } from "react";
 
-import DefaultLayout from "@/layouts/default"
-import { Card } from "@nextui-org/react"
-import { useState } from "react"
-import { FaLightbulb } from "react-icons/fa"
-import { FaArrowLeft, FaArrowRight } from "react-icons/fa"
+import { MoneyField } from "@/components/app/Fields";
+import { Coins } from "@/components/dashboard/Coins";
+import { BUTTON, HEADLINE } from "@/components/styles";
+import DefaultLayout from "@/layouts/default";
+import { RULES, SURCHARGE_FROM, rupees } from "@/lib/tax";
+import {
+  CLAIMS,
+  EMPTY_RETURN,
+  useTaxReturn,
+  workOut,
+  type TaxReturn,
+} from "@/lib/taxReturn";
+import { SessionContext } from "@/lib/usercontext";
 
-const tips = [
-  "Under Section 80GG, you can claim up to ₹50,000 per month (₹60,000 per year) if you're a salaried employee and don't get HRA. Have you considered claiming this deduction if you're a salaried employee without HRA?",
-  "The rebate has been increased from ₹5 Lakhs to ₹7 Lakhs for people under the New Tax Regime. This means no income tax if you earn up to ₹7 Lakhs. The ₹5 Lakhs rebate still applies under the old tax system. Are you aware of these changes in the rebate amounts under the different tax regimes?",
-  "You are eligible under Section 10 of the Income Tax Act, which offers exemptions for certain incomes, like house rent allowance (HRA), leave travel allowance (LTA), agricultural income, and gratuity. Gratuity for non-government employees can be exempt up to ₹20,00,000. Do you know about the exemptions available under Section 10 of the Income Tax Act?",
-  "Chapter VI-A of the Income Tax Act allows deductions to help you save and invest. For example, Section 80C lets you deduct up to ₹1,50,000 for investments like PPF, ELSS, and LIC. Section 80D gives deductions for health insurance premiums (₹25,000 or ₹50,000 for senior citizens), and Section 80E offers deductions on education loan interest with no limit. Are you utilizing the deductions available under Chapter VI-A of the Income Tax Act?",
-  "Under Section 80C, you will get a deduction of up to ₹1,50,000 for investments and expenses like PPF, EPF, life insurance, ELSS, NSC, and home loan principal repayment. This benefit is available to individuals and Hindu Undivided Families (HUFs). Have you considered using Section 80C deductions to reduce your taxable income?",
-  "Did you know that tax savings through Flexi Benefits in India depend on things like meal vouchers (tax-free up to ₹50 per meal), leave travel allowance (LTA, which is exempt based on actual travel costs), and transport allowance (₹1,600 per month, or ₹19,200 per year)? These components can help reduce your taxable income when structured properly. Are you taking advantage of Flexi Benefits to maximize your tax savings?",
-  "Tax savings for housing income in India include deductions like Section 24(b), which allows up to ₹2,00,000 for home loan interest on self-occupied properties. There are also exemptions on rental income, such as a 30% standard deduction on annual rental value. For other incomes, you can get exemptions for agricultural income and deductions under Section 80TTB, which offers up to ₹50,000 for interest earned by senior citizens on deposits. Have you explored the tax savings options for housing income and other incomes in India?",
-]
+const COIN = 10000;
 
-const images = [
-  "https://i.postimg.cc/gjxWfZdc/saving.png", // Default image
-  "https://i.postimg.cc/y82zKDKm/pic1-1.png",
-  "https://i.postimg.cc/g0K4D7gx/pic2-1.png",
-  "https://i.postimg.cc/XNrmjV2x/pic3-1.jpg",
-  "https://i.postimg.cc/prvF6Vyx/pic4-1.png",
-  "https://i.postimg.cc/VvtKjkp8/pic5-1.png",
-  "https://i.postimg.cc/dt8W3DGR/pic6-1.png",
-]
+function findTips(r: TaxReturn) {
+  const now = workOut(r);
+  const claim = (claims: TaxReturn["claims"]) =>
+    workOut({ ...r, claims: { ...r.claims, ...claims } });
+  // Once the old regime's tax hits zero, putting in more does nothing.
+  const enough = (amount: number, saved: number) =>
+    saved > 0
+      ? Math.min(amount, now.oldTax.taxable - RULES.old.rebateLimit)
+      : amount;
 
-export default function DocsPage() {
-  const [currentTip, setCurrentTip] = useState(0)
+  const tips = CLAIMS.map(({ id, label, cap }) => {
+    const claimed = Math.min(r.claims[id] ?? 0, cap);
+    const room = cap - claimed;
+    // With no cap there is no "rest" to use, so try one more coin.
+    const more = room === Infinity ? COIN : room;
+    const saved = now.best.total - claim({ [id]: claimed + more }).best.total;
 
-  const handleNext = () => {
-    setCurrentTip((prevTip) => (prevTip + 1) % tips.length)
-  }
+    return { id, label, cap, claimed, room, saved, putIn: enough(more, saved) };
+  });
+  const capped = tips
+    .filter((t) => t.cap < Infinity)
+    .sort(
+      (a, b) =>
+        b.saved - a.saved || Number(a.room === 0) - Number(b.room === 0),
+    );
+  const room = capped.reduce((sum, t) => sum + t.room, 0);
+  const full = claim(Object.fromEntries(capped.map((t) => [t.id, t.cap])));
+  const saved = now.best.total - full.best.total;
 
-  const handlePrevious = () => {
-    setCurrentTip((prevTip) => (prevTip - 1 + tips.length) % tips.length)
-  }
+  // How much more it takes, to the next ₹1,000, before the old regime wins.
+  let gap = 0;
 
-  return (
-    <DefaultLayout>
-      <div className="flex items-center justify-center min-h-screen">
-        <Card
-          className="glass-morphism p-8 rounded-lg shadow-lg ring-1 ring-green-500"
-          style={{ width: "400px", height: "620px", position: "relative", overflow: "hidden" }}
-        >
-          <div className="absolute top-2 right-2 text-gray-500 text-xs">
-            {currentTip + 1} of {tips.length}
-          </div>
-          <h2 className="text-2xl font-bold flex items-center justify-center">
-            <FaLightbulb className="mr-2" /> Recommendations
-          </h2>
-          <p className="mt-4 text-center">{tips[currentTip]}</p>
-          <button
-            className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-blue-500 text-white p-2 rounded-full"
-            onClick={handlePrevious}
-          >
-            <FaArrowLeft />
-          </button>
-          <button
-            className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-green-500 text-white p-2 rounded-full"
-            onClick={handleNext}
-          >
-            <FaArrowRight />
-          </button>
-          <img
-            src={images[currentTip] || "/placeholder.svg"}
-            alt={`Recommendation ${currentTip + 1}`}
-            className="mx-auto mt-4 max-w-full max-h-64 object-contain"
-          />
-        </Card>
-      </div>
-    </DefaultLayout>
-  )
+  if (now.newTax.total > 0)
+    while (
+      claim({ "80E": (r.claims["80E"] ?? 0) + gap }).oldTax.total >=
+      now.newTax.total
+    )
+      gap += 1000;
+
+  return {
+    now,
+    full,
+    room,
+    saved,
+    putIn: enough(room, saved),
+    gap,
+    tips: [...capped, ...tips.filter((t) => t.cap === Infinity)],
+  };
 }
 
+type Tips = ReturnType<typeof findTips>;
+type Tip = Tips["tips"][number];
+
+export default function Recommendation() {
+  const session = useContext(SessionContext);
+  const { taxReturn, status } = useTaxReturn();
+  const [salary, setSalary] = useState(1800000);
+
+  const waiting =
+    session === undefined || (session !== null && status === "loading");
+  const hasReturn = taxReturn.salary > 0;
+  const found = findTips(hasReturn ? taxReturn : { ...EMPTY_RETURN, salary });
+  const { now, tips } = found;
+
+  if (waiting)
+    return (
+      <DefaultLayout headline="Working out what you could save." title="Tips" />
+    );
+
+  const [headline, intro] = answer(found);
+  const shown = now.income > 0 && now.income <= SURCHARGE_FROM;
+  const widest = Math.max(...tips.flatMap((t) => [t.putIn, t.saved]));
+  const together = shown && found.room > 0 && now.best.total > 0;
+
+  return (
+    <DefaultLayout
+      band={
+        <>
+          {together && (
+            <div className="mb-12 [--button-text:#37B50C] [--button:#fff]">
+              <InAndBack
+                putIn={found.putIn}
+                saved={found.saved}
+                widest={Math.max(found.putIn, found.saved)}
+              />
+            </div>
+          )}
+          <div
+            className={clsx(
+              "flex max-w-[44rem] flex-col items-start gap-6 sm:flex-row",
+              hasReturn && "sm:items-center",
+            )}
+          >
+            {!hasReturn && (
+              <MoneyField
+                className="w-full"
+                hint={
+                  status === "error"
+                    ? "Your saved return didn't load, so these tips use the salary you type here."
+                    : session &&
+                      "Only for these tips. Your return stays as it is."
+                }
+                label="Yearly salary"
+                value={salary}
+                onChange={setSalary}
+              />
+            )}
+            <Link
+              className={clsx(BUTTON, "shrink-0", !hasReturn && "sm:mt-8")}
+              href={session ? "/fileityourself" : "/signup"}
+            >
+              {hasReturn ? "Change your deductions" : "Start your return"}
+            </Link>
+            {hasReturn && (
+              <p>Worked out on the {rupees(now.income)} in your return.</p>
+            )}
+          </div>
+        </>
+      }
+      headline={headline}
+      intro={intro}
+      title="Tips"
+    >
+      {shown && (
+        <>
+          <h2 className={clsx(HEADLINE, "text-[clamp(2.1rem,4.9vw,5rem)]")}>
+            What goes in, and what comes back.
+          </h2>
+          <p className="mb-12 mt-5 max-w-[38rem] text-xl leading-snug">
+            Every coin is ₹10,000. The top row is what you&apos;d put in, the
+            gold one under it is the tax you&apos;d save.{" "}
+            {found.saved > 0 && tips.every((t) => t.saved === 0)
+              ? "Alone, each of these saves nothing. They only work together."
+              : "Each deduction is worked out on its own."}
+          </p>
+          <ul>
+            {tips.map((tip) => (
+              <TipRow key={tip.id} tip={tip} widest={widest} />
+            ))}
+          </ul>
+          {found.gap > 0 && <Gap found={found} />}
+        </>
+      )}
+    </DefaultLayout>
+  );
+}
+
+function answer({ now, full, room, saved, putIn }: Tips): ReactNode[] {
+  if (now.income === 0)
+    return [
+      "What do you earn in a year?",
+      "Type your salary before tax, and see what each deduction would really save you.",
+    ];
+  if (now.income > SURCHARGE_FROM)
+    return [
+      "These tips stop at ₹50 lakh.",
+      "A surcharge starts above that, and FinSeva doesn't work it out.",
+    ];
+  if (now.best.total === 0)
+    return [
+      "You pay no tax, so there's nothing to save.",
+      `On ${rupees(now.income)} your tax is already ₹0. No deduction below can lower it.`,
+    ];
+  if (room === 0)
+    return [
+      "You've filled every deduction that has a cap.",
+      now.saving === 0
+        ? "Both regimes cost you the same."
+        : now.best.regime === "old"
+          ? `They're working: the old regime costs you ${rupees(now.saving)} less than the new one.`
+          : `The new regime still costs you ${rupees(now.saving)} less, and it doesn't count any of them.`,
+    ];
+  if (saved === 0)
+    return [
+      <>
+        Putting in {rupees(putIn)}
+        <br />
+        would save you nothing.
+      </>,
+      `That's the most you can still put into deductions with a cap. Only the old regime counts them, and ${
+        full.saving === 0
+          ? "it would just draw level with the new one."
+          : `the new regime would still cost you ${rupees(full.saving)} less.`
+      }`,
+    ];
+
+  return [
+    <>
+      Putting in {rupees(putIn)}
+      <br />
+      would save you {rupees(saved)}.
+    </>,
+    "That's the most tax you can still save with the deductions that have a cap. Only count money you'd spend or save anyway.",
+  ];
+}
+
+function TipRow({ tip, widest }: { tip: Tip; widest: number }) {
+  const { label, cap, claimed, room, saved, putIn } = tip;
+  const claim = claimed > 0 && `You claim ${rupees(claimed)}. `;
+
+  return (
+    <li className="grid gap-x-10 gap-y-6 border-t-2 border-current py-9 last:border-b-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">
+      <div>
+        <h3 className="text-3xl font-bold leading-none tracking-[-0.02em]">
+          {label}
+        </h3>
+        <p className="mt-3 max-w-[28rem] text-xl leading-snug">
+          {room === Infinity ? (
+            <>
+              {claim}There&apos;s no cap, so this is what ₹10,000 more would do.
+            </>
+          ) : room === 0 ? (
+            `You claim the full ${rupees(cap)}. There's no room left.`
+          ) : claim ? (
+            `${claim}${rupees(room)} is left under the ${rupees(cap)} cap.`
+          ) : (
+            `You can claim up to ${rupees(cap)}.`
+          )}
+        </p>
+      </div>
+      {room > 0 && <InAndBack putIn={putIn} saved={saved} widest={widest} />}
+    </li>
+  );
+}
+
+// Coins put in, and under them the coins of tax that saves.
+function InAndBack({
+  putIn,
+  saved,
+  widest,
+}: {
+  putIn: number;
+  saved: number;
+  widest: number;
+}) {
+  return (
+    <div className="grid content-start gap-2 text-2xl font-bold [--label:4px] sm:[--label:13rem]">
+      <p className="flex flex-wrap items-center gap-y-1">
+        <Coins amount={putIn} widest={widest} />
+        <span className="ml-3">{rupees(putIn)} in</span>
+      </p>
+      <p className="flex flex-wrap items-center gap-y-1">
+        <Coins saved amount={saved} widest={widest} />
+        <span className="ml-3 first:ml-0">{rupees(saved)} saved</span>
+      </p>
+    </div>
+  );
+}
+
+function Gap({ found: { gap, room } }: { found: Tips }) {
+  return (
+    <section className="mt-24 sm:mt-32">
+      <h2 className={clsx(HEADLINE, "text-[clamp(2.1rem,4.9vw,5rem)]")}>
+        The old regime wins once you claim {rupees(gap)} more.
+      </h2>
+      <p className="mt-5 max-w-[38rem] text-xl leading-snug">
+        Until then, no deduction lowers your tax.{" "}
+        {room > 0
+          ? `The ones with a cap have ${rupees(room)} of room, so `
+          : "The ones with a cap are full, so "}
+        {gap > room
+          ? "the rest would have to be house rent or education loan interest. Count those if you already pay them. They aren't worth starting for the tax."
+          : "filling them gets you there."}
+      </p>
+    </section>
+  );
+}

@@ -1,116 +1,157 @@
-'use client';
+import Link from "next/link";
+import { useContext } from "react";
 
-import { NextPage } from "next";
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  Divider,
-  Link,
-  Button,
-  ScrollShadow
-} from "@nextui-org/react";
+import { Section, TEXT_LINK } from "@/components/pages/Section";
 import DefaultLayout from "@/layouts/default";
+import { rupees } from "@/lib/tax";
+import { CLAIMS, STEPS, useTaxReturn } from "@/lib/taxReturn";
+import { SessionContext } from "@/lib/usercontext";
 
-const PrivacyPolicy: NextPage = () => {
+export default function Privacy() {
+  const session = useContext(SessionContext);
+  const { taxReturn, status } = useTaxReturn();
+  const mine = session && status === "ready";
+
+  const stored = [
+    {
+      name: "Email",
+      value: session?.user.is_anonymous
+        ? "None, you’re a guest"
+        : session?.user.email,
+    },
+    {
+      name: "Name",
+      value: taxReturn.name || session?.user.user_metadata.name,
+    },
+    { name: "Yearly salary", value: rupees(taxReturn.salary) },
+    { name: "Interest", value: rupees(taxReturn.interest) },
+    {
+      name: "Deductions",
+      value: CLAIMS.filter((c) => taxReturn.claims[c.id])
+        .map((c) => `${c.id} ${rupees(taxReturn.claims[c.id]!)}`)
+        .join(", "),
+    },
+    { name: "Tax already paid", value: rupees(taxReturn.tds) },
+    {
+      name: "Steps you’ve finished",
+      value: STEPS.filter((s) => taxReturn.done.includes(s.id))
+        .map((s) => s.name)
+        .join(", "),
+    },
+  ];
+
   return (
-    <DefaultLayout>
-      <section className="flex justify-center items-start min-h-screen bg-gradient-to-br from-background to-default-100 px-4 md:px-8">
-        <div className="w-full max-w-4xl">
-          <Card className="w-full">
-            <CardHeader className="flex flex-col gap-2">
-              <h1 className="text-3xl font-bold text-center">Privacy Policy</h1>
-              <p className="text-default-500 text-center">
-                Welcome to FinSeva! Your privacy is critically important to us.
-              </p>
-            </CardHeader>
-            <Divider/>
-            <CardBody>
-              <ScrollShadow className="h-[600px]">
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-xl font-bold mb-2">1. Information We Collect</h2>
-                    <div className="space-y-2">
-                      <div className="flex gap-2">
-                        <span className="font-semibold">Personal Information:</span>
-                        <span>Name, email address, phone number, and financial details.</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <span className="font-semibold">Non-Personal Information:</span>
-                        <span>Browser type, operating system, and website usage data.</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h2 className="text-xl font-bold mb-2">2. How We Use Your Information</h2>
-                    <ul className="list-disc list-inside space-y-1">
-                      <li>To provide and improve our tax filing services</li>
-                      <li>To comply with legal obligations</li>
-                      <li>To communicate updates and promotional offers (if you opt-in)</li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h2 className="text-xl font-bold mb-2">3. Data Security</h2>
-                    <p>
-                      We implement strict security measures to protect your information,
-                      including encryption, firewalls, and secure access protocols.
-                    </p>
-                  </div>
-
-                  <div>
-                    <h2 className="text-xl font-bold mb-2">4. Sharing Your Information</h2>
-                    <p>
-                      Your information is never sold. It may be shared with trusted
-                      third-party services for processing or compliance purposes.
-                    </p>
-                  </div>
-
-                  <div>
-                    <h2 className="text-xl font-bold mb-2">5. Your Rights</h2>
-                    <div className="space-y-2">
-                      <div className="flex gap-2">
-                        <span className="font-semibold">Access:</span>
-                        <span>Request a copy of your data</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <span className="font-semibold">Deletion:</span>
-                        <span>Request the deletion of your personal information</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <span className="font-semibold">Update:</span>
-                        <span>Correct or update your information</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Divider />
-
-                  <div className="text-center space-y-4">
-                    <p>
-                      If you have any questions about this Privacy Policy, please contact us at:
-                    </p>
-                    <div className="flex gap-4 justify-center">
-                      <Button
-                        as={Link}
-                        href="mailto:support@finseva.com"
-                        color="primary"
-                        variant="flat"
-                        showAnchorIcon
-                      >
-                        support@finseva.com
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </ScrollShadow>
-            </CardBody>
-          </Card>
-        </div>
+    <DefaultLayout
+      headline={
+        <>
+          Your return is saved.
+          <br />
+          It’s never sold.
+        </>
+      }
+      intro={
+        <>
+          FinSeva keeps what you type so you can come back to it. It goes to an
+          AI company only if you ask the chat assistant something.
+          <span className="mt-3 block font-semibold">
+            Last updated 25 December 2026
+          </span>
+        </>
+      }
+      title="Privacy"
+    >
+      <section className="pb-14 sm:pb-20">
+        <h2 className="text-4xl font-bold leading-none tracking-[-0.02em] sm:text-6xl">
+          {mine ? "This is what’s saved about you." : "This is what it saves."}
+        </h2>
+        <p className="mb-10 mt-6 max-w-[38rem] text-xl leading-relaxed">
+          {mine
+            ? "These are your own details, as they are stored now."
+            : session && status === "error"
+              ? "Your own details didn’t load. Reload the page to try again."
+              : "Once you log in, your own details show up in this list."}
+        </p>
+        <dl className="border-b-2 border-current">
+          {stored.map(({ name, value }) => (
+            <div
+              key={name}
+              className="grid grid-cols-1 items-baseline gap-x-16 gap-y-1 border-t-2 border-current py-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+            >
+              <dt
+                className={
+                  mine
+                    ? "text-xl"
+                    : "text-2xl font-bold leading-tight sm:text-3xl"
+                }
+              >
+                {name}
+              </dt>
+              {mine && (
+                <dd className="break-words text-2xl font-bold leading-tight sm:text-3xl">
+                  {value || "Nothing yet"}
+                </dd>
+              )}
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 max-w-[38rem] text-xl leading-relaxed">
+          Supabase, the company that runs the login, also holds your password,
+          the name you signed up with and a record of when you logged in.
+          FinSeva never keeps your password. Guests have no email or password.
+        </p>
       </section>
+
+      <Section title="Where it’s kept">
+        <p>
+          In a Supabase database, where your login can only reach your own
+          return. Whoever runs FinSeva can open the database itself, so use
+          made-up figures if you would rather they didn’t see yours.
+        </p>
+        <p>
+          Your browser keeps your login session and your light or dark choice.
+          It also keeps temporary copies of pages, for when your connection
+          drops. Clearing this site’s data in your browser removes them.
+        </p>
+      </Section>
+      <Section title="What the assistant sees">
+        <p>
+          While you’re logged in, each question you ask is sent with your whole
+          return, including your name. It goes to Groq, the company that runs
+          the AI model. FinSeva doesn’t save the chat.
+        </p>
+        <p>
+          If you don’t want that, don’t use the assistant. Nothing goes to Groq
+          until you send a message. Its answers can be wrong.
+        </p>
+        <p>
+          CopilotKit, the toolkit behind the chat window, sometimes reports to
+          its makers that it was used. That report leaves out your question and
+          your return.
+        </p>
+      </Section>
+      <Section title="What it’s not used for">
+        <p>
+          There are no ads and no tracking scripts. Your details aren’t sold or
+          used for marketing, and nothing is sent to the Income Tax Department.
+        </p>
+      </Section>
+      <Section title="How to delete it">
+        <p>
+          Choose “Delete my return” on{" "}
+          <Link className={TEXT_LINK} href="/profile">
+            your account page
+          </Link>{" "}
+          and it’s removed from the database at once.
+        </p>
+        <p>
+          If you’re a guest, do that before you log out. Logging out cuts you
+          off from the return but doesn’t delete it.
+        </p>
+        <p>
+          Your login stays after that, along with the name you signed up with.
+          FinSeva has no button to remove those yet.
+        </p>
+      </Section>
     </DefaultLayout>
   );
-};
-
-export default PrivacyPolicy;
+}

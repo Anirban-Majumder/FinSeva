@@ -5,8 +5,10 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
 
+import { Footer } from "@/components/app/Footer";
 import { Logo } from "@/components/landing/Logo";
 import { Staircase } from "@/components/landing/Staircase";
+import { BUTTON, HEADLINE, LINK } from "@/components/styles";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { fontBaloo } from "@/config/fonts";
 import { Head } from "@/layouts/head";
@@ -20,12 +22,6 @@ const Assistant = dynamic(() => import("@/components/landing/Assistant"), {
 const MIN = 300000;
 const MAX = 5000000;
 const COIN = 10000;
-
-const BUTTON =
-  "inline-block rounded-full bg-seva-ink px-8 py-4 text-xl font-semibold text-white transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-seva-ink active:scale-95";
-const LINK =
-  "rounded underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current";
-const HEADLINE = "font-extrabold leading-[0.92] tracking-[-0.03em]";
 
 export default function Home() {
   const session = useContext(SessionContext);
@@ -290,13 +286,13 @@ export default function Home() {
               Do it yourself, or hand&nbsp;it&nbsp;over.
             </h2>
             <Way
-              detail="One form for salary, deductions, TDS and tax already paid. Plans start at ₹0."
+              detail="Salary, deductions and tax already paid, with your tax updating as you type. Saved as you go."
               href="/fileityourself"
               name="File it yourself"
               price="₹0"
             />
             <Way
-              detail="Pick someone who works in English or Hindi and see their fee before you book. Fees run from ₹2,700 to ₹4,200."
+              detail="Browse sample profiles of eCAs who work in English or Hindi, with the fee up front."
               href="/eca"
               name="Hire an eCA"
               price="₹2,700+"
@@ -338,31 +334,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="relative z-10 bg-seva-ink text-white">
-        <div className="mx-auto grid max-w-[1500px] gap-8 px-5 py-12 sm:px-10 lg:grid-cols-2">
-          <p className="max-w-[36rem] text-base leading-snug">
-            Figures are estimates for salaried residents under 60, at FY 2025-26
-            rates. They are not tax advice.
-          </p>
-          <nav className="flex flex-wrap gap-x-8 gap-y-3 pr-16 text-lg font-semibold lg:justify-end">
-            <Link className={LINK} href="/Contact">
-              Contact
-            </Link>
-            <Link className={LINK} href="/terms">
-              Terms
-            </Link>
-            <Link className={LINK} href="/privacypolicy">
-              Privacy
-            </Link>
-            <a
-              className={LINK}
-              href="https://github.com/Anirban-Majumder/FinSeva"
-            >
-              GitHub
-            </a>
-          </nav>
-        </div>
-      </footer>
+      <Footer />
 
       <Assistant />
     </div>

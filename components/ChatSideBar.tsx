@@ -1,41 +1,21 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { CopilotPopup } from "@copilotkit/react-ui";
 import "@copilotkit/react-ui/styles.css";
 import { useTheme } from 'next-themes' // Adjust the import path as needed
 import { MessageSquare } from 'lucide-react'; 
 import ReactDOMServer from 'react-dom/server'; // Import ReactDOMServer
 import { useCopilotReadable } from "@copilotkit/react-core"; 
-import { supabase } from '@/lib/supabaseClient';
+import { useTaxReturn } from '@/lib/taxReturn';
+import { SessionContext } from '@/lib/usercontext';
 const CopilotSideBarComponent: React.FC = () => {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark';
-  const [profile, setProfile] = React.useState<any | null>(null);
+  const session = useContext(SessionContext);
+  const { taxReturn } = useTaxReturn();
   useCopilotReadable({
-    description: "The current user's information if null then the user is not logged in",
-    value: profile,
+    description: "The current user's tax return for FY 2025-26, in rupees a year. Null if they are not signed in.",
+    value: session ? taxReturn : null,
   });
-  React.useEffect(() => {
-    const fetchData = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const fetchProfile = async () => {
-          const { data, error } = await supabase
-            .from('profiles')
-            .select('first_name,last_name,gross_salary, income_from_other_sources, income_from_house_property, net_salary')
-            .eq('id', user.id)
-            .single();
-          if (error) {
-            console.error(error);
-          } else {
-            setProfile(data);
-          }
-        };
-
-        fetchProfile();
-      }
-    };
-    fetchData();
-  }, []);
   useEffect(() => {
     const iconContainer = document.querySelector('.copilotKitButtonIcon');
     if (iconContainer) {
