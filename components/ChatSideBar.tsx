@@ -5,16 +5,19 @@ import { useTheme } from 'next-themes' // Adjust the import path as needed
 import { MessageSquare } from 'lucide-react'; 
 import ReactDOMServer from 'react-dom/server'; // Import ReactDOMServer
 import { useCopilotReadable } from "@copilotkit/react-core"; 
-import { useTaxReturn } from '@/lib/taxReturn';
+import { useTaxReturn, workOut } from '@/lib/taxReturn';
 import { SessionContext } from '@/lib/usercontext';
 const CopilotSideBarComponent: React.FC = () => {
   const { theme } = useTheme();
   const isDarkMode = theme === 'dark';
   const session = useContext(SessionContext);
   const { taxReturn } = useTaxReturn();
+  const { newTax, oldTax } = workOut(taxReturn);
   useCopilotReadable({
-    description: "The current user's tax return for FY 2025-26, in rupees a year. Null if they are not signed in.",
-    value: session ? taxReturn : null,
+    description: "The current user's tax return for FY 2025-26, in rupees a year, with the tax FinSeva worked out. Null if they are not signed in.",
+    value: session
+      ? { ...taxReturn, newRegimeTax: newTax.total, oldRegimeTax: oldTax.total }
+      : null,
   });
   useEffect(() => {
     const iconContainer = document.querySelector('.copilotKitButtonIcon');

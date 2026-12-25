@@ -8,11 +8,20 @@ import {
   CopilotServiceAdapter,
   copilotRuntimeNextJSPagesRouterEndpoint,
 } from '@copilotkit/runtime';
+import { RULES } from '@/lib/tax';
 
 const google = createGoogle({
   baseURL: 'https://140.245.45.107/gemini/v1beta',
   apiKey: () => getVercelOidcToken({ audience: 'https://bifrost-gate' }),
 });
+
+// Left to itself the model uses last year's slabs, so it gets the site's rules.
+const taxRules = `For FY 2025-26 use only these tax rules, they replace anything you remember.
+Slabs are [from, rate]. There is no tax if taxable income is at or under rebateLimit.
+With marginalRelief, tax before cess is never more than taxable income minus rebateLimit.
+Then add 4% cess. Deductions other than the standard deduction only count in the old regime.
+They cover residents under 60 with income up to ₹50 lakh. Say so if someone falls outside that.
+${JSON.stringify(RULES)}`;
 
 // CopilotKit has no adapter for AI SDK models. This one only passes text along,
 // because the assistant has no actions to call.
@@ -29,10 +38,10 @@ const serviceAdapter: CopilotServiceAdapter = {
       try {
         const { stream } = streamText({
           model: google('gemini-3.5-flash-lite'),
-          instructions: texts
-            .filter((m) => m.role === 'system')
-            .map((m) => m.content)
-            .join('\n\n'),
+          instructions: [
+            ...texts.filter((m) => m.role === 'system').map((m) => m.content),
+            taxRules,
+          ].join('\n\n'),
           messages: texts
             .filter((m) => m.role !== 'system')
             .map((m) => ({
