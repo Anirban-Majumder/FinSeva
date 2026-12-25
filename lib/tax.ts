@@ -1,10 +1,12 @@
 // Income tax for a salaried resident under 60, FY 2025-26 (AY 2026-27).
-// Valid up to ₹50 lakh of income, where surcharge starts.
+// Valid up to SURCHARGE_FROM.
 // Rates: https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1
+
+export const SURCHARGE_FROM = 5000000;
 
 export type Regime = "new" | "old";
 
-const RULES = {
+export const RULES = {
   new: {
     slabs: [
       [0, 0],

@@ -27,16 +27,18 @@ Tax figures use FY 2025-26 (AY 2026-27) rates for salaried residents under 60 ea
 
 ## What's in the app
 
-| Feature | Where | State |
-|---|---|---|
-| Tax and regime calculator | `/` | Works, no account needed |
-| Tax saving tips | `/recommendation` | Works |
-| Sign up and log in, by email or Google | `/signup`, `/login` | Needs Supabase |
-| Profile and income details | `/profile`, `/userInfo` | Needs Supabase |
-| File it yourself | `/fileityourself` | Saves your return to Supabase. Does not submit to the Income Tax Department |
-| Chat assistant | Every page | Needs a Groq API key |
-| Hire an eCA | `/eca` | Sample profiles, booking isn't connected |
-| Income tax summary | `/incometaxsummary` | Returns mock data |
+FinSeva is a portfolio project. It prepares a return, it never submits one.
+
+| Page | What it does |
+|---|---|
+| `/` | Tax and regime calculator, no account needed |
+| `/signup`, `/login` | Email and password, or try it without an account |
+| `/fileityourself` | Income, deductions and tax already paid, with the answer updating as you type. Saves as you go and ends in a regime comparison you can print |
+| `/dashboard` | What you keep, your refund or what's left to pay, and the steps left |
+| `/recommendation` | What each deduction would really save you, worked out from your own numbers |
+| `/profile` | Turn a guest return into an account, change your name, delete your return |
+| `/eca` | Sample accountant profiles. The people are made up and can't be booked |
+| Chat assistant | On every page. Answers only on the deployed site, see below |
 
 ## Built with
 
@@ -44,7 +46,7 @@ Tax figures use FY 2025-26 (AY 2026-27) rates for salaried residents under 60 ea
 - [Three.js](https://threejs.org) and [Rapier](https://rapier.rs) for the coins
 - [Tailwind CSS](https://tailwindcss.com) and [NextUI](https://nextui.org)
 - [Supabase](https://supabase.com) for accounts and data
-- [CopilotKit](https://copilotkit.ai) with Llama 3.3 70B on [Groq](https://groq.com) for the assistant
+- [CopilotKit](https://copilotkit.ai) and the [AI SDK](https://ai-sdk.dev) with Gemini 3.5 Flash-Lite for the assistant
 
 ## Run it locally
 
@@ -60,11 +62,17 @@ Create `.env.local`:
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-GROQ_API_KEY=your-groq-key
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-publishable-key
 ```
 
-The Supabase project needs a `profiles` table and an `income_tax_returns` table, plus Google sign-in if you want it. To see only the landing page, placeholder Supabase values are enough.
+In a new [Supabase](https://supabase.com) project:
+
+1. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor. It makes one table, where people can only reach their own row.
+2. Under Authentication, allow anonymous sign-ins and turn off "Confirm email".
+
+To see only the landing page, placeholder Supabase values are enough.
+
+The chat assistant reaches Gemini through a private gateway that checks for this project's Vercel identity, so it won't answer in your copy. To use your own [Gemini API key](https://aistudio.google.com/apikey), change `createGoogle` in [`pages/api/copilotkit.ts`](pages/api/copilotkit.ts): remove `baseURL` and set `apiKey` to your key.
 
 ```bash
 pnpm dev
@@ -75,12 +83,14 @@ Then open [localhost:3000](http://localhost:3000).
 ## Where things live
 
 ```
-pages/index.tsx         landing page
-lib/coinScene.ts        the coins: physics, towers and tick
-lib/tax.ts              slabs, rebates, deductions
+pages/                  one folder per route, index.tsx is the landing page
+layouts/default.tsx     the green band and paper every other page sits on
+components/app/         header, footer, form fields and the coin roll
 components/landing/     landing page parts
-pages/                  the rest of the app, one folder per route
-pages/api/              assistant and summary endpoints
+lib/tax.ts              slabs, rebates, cess
+lib/taxReturn.tsx       the saved return: loading, saving and working it out
+lib/coinScene.ts        the 3D coins: physics, towers and tick
+supabase/schema.sql     the database
 ```
 
 ## Team
