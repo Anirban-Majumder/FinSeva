@@ -116,12 +116,13 @@ export default function Privacy() {
       <Section title="What the assistant sees">
         <p>
           While you’re logged in, each question you ask is sent with your whole
-          return, including your name. It goes to Groq, the company that runs
-          the AI model. FinSeva doesn’t save the chat.
+          return, including your name. It passes through a private server on
+          its way to Google, the company that runs the AI model. FinSeva
+          doesn’t save the chat.
         </p>
         <p>
-          If you don’t want that, don’t use the assistant. Nothing goes to Groq
-          until you send a message. Its answers can be wrong.
+          If you don’t want that, don’t use the assistant. Nothing goes to
+          Google until you send a message. Its answers can be wrong.
         </p>
         <p>
           CopilotKit, the toolkit behind the chat window, sometimes reports to

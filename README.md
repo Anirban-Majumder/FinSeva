@@ -38,7 +38,7 @@ FinSeva is a portfolio project. It prepares a return, it never submits one.
 | `/recommendation` | What each deduction would really save you, worked out from your own numbers |
 | `/profile` | Turn a guest return into an account, change your name, delete your return |
 | `/eca` | Sample accountant profiles. The people are made up and can't be booked |
-| Chat assistant | On every page. Needs a Groq API key |
+| Chat assistant | On every page. Answers only on the deployed site, see below |
 
 ## Built with
 
@@ -46,7 +46,7 @@ FinSeva is a portfolio project. It prepares a return, it never submits one.
 - [Three.js](https://threejs.org) and [Rapier](https://rapier.rs) for the coins
 - [Tailwind CSS](https://tailwindcss.com) and [NextUI](https://nextui.org)
 - [Supabase](https://supabase.com) for accounts and data
-- [CopilotKit](https://copilotkit.ai) with Llama 3.3 70B on [Groq](https://groq.com) for the assistant
+- [CopilotKit](https://copilotkit.ai) and the [AI SDK](https://ai-sdk.dev) with Gemini 3.5 Flash-Lite for the assistant
 
 ## Run it locally
 
@@ -63,7 +63,6 @@ Create `.env.local`:
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-publishable-key
-GROQ_API_KEY=your-groq-key
 ```
 
 In a new [Supabase](https://supabase.com) project:
@@ -72,6 +71,8 @@ In a new [Supabase](https://supabase.com) project:
 2. Under Authentication, allow anonymous sign-ins and turn off "Confirm email".
 
 To see only the landing page, placeholder Supabase values are enough.
+
+The chat assistant reaches Gemini through a private gateway that checks for this project's Vercel identity, so it won't answer in your copy. To use your own [Gemini API key](https://aistudio.google.com/apikey), change `createGoogle` in [`pages/api/copilotkit.ts`](pages/api/copilotkit.ts): remove `baseURL` and set `apiKey` to your key.
 
 ```bash
 pnpm dev
