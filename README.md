@@ -1,18 +1,22 @@
 <div align="center">
 
-<a href="docs/finseva.mp4"><img src="docs/finseva.webp" alt="FinSeva landing page: rupee coins fall into a pile, sort into two towers comparing tax regimes, then form the tick in the FinSeva logo" width="100%"></a>
+<a href="docs/finseva-brag.mp4"><img src="docs/finseva-brag.webp" alt="FinSeva launch video: a salary slider pours rupee coins into a pile, the coins stack into two towers comparing tax regimes, ticking deductions makes the old regime cheaper, and the coins end as the tick in FinSeva" width="100%"></a>
 
 # FinSeva
 
 See what income tax takes from your salary, find the regime that costs less, and file.
 
-[Live site](https://fin-seva.vercel.app) &nbsp;&nbsp; [Watch in 1080p](docs/finseva.mp4) &nbsp;&nbsp; [Run it locally](#run-it-locally)
+[Live site](https://fin-seva.vercel.app) &nbsp;&nbsp; [Watch with sound](docs/finseva-brag.mp4) &nbsp;&nbsp; [Run it locally](#run-it-locally)
 
 </div>
 
 ## The landing page is the calculator
 
 Drag your salary and every headline updates to answer for that number. Each coin is ₹10,000.
+
+<a href="docs/finseva.mp4"><img src="docs/finseva.webp" alt="Screen recording of the FinSeva landing page: the salary slider, the regime towers, the tax staircase and the coin tick" width="100%"></a>
+
+<sub>The live page, recorded as you'd scroll it. [Watch in 1080p](docs/finseva.mp4)</sub>
 
 | | |
 |---|---|
@@ -100,3 +104,5 @@ supabase/schema.sql     the database
 ## License
 
 [MIT](LICENSE)
+
+The launch video's music is "Happy Beats / Business Moves Vol. 1". Music: Sascha Ende, [ende.app](https://ende.app/en) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), trimmed to fit.
